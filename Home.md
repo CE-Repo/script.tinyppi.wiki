@@ -84,8 +84,7 @@ network.
 
 **Project**
 
-21. [Release History](Release-History)
-22. [License and Credits](License-and-Credits)
+21. [License and Credits](License-and-Credits)
 
 ---
 
