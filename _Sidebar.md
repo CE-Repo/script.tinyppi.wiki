@@ -29,5 +29,4 @@
 - [Translations](Translations)
 
 **Project**
-- [Release History](Release-History)
 - [License and Credits](License-and-Credits)
