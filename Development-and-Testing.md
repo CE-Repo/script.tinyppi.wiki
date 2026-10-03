@@ -64,8 +64,8 @@ python3 -m pytest tests
 | `unit/test_access.py` | Which host names count as the home network; the lockout table |
 | `unit/test_delta.py` | Delta frames of the event stream, applied as `js/core.js` applies them |
 | `unit/test_artwork.py` | Artwork sources (Kodi's texture cache first) and types (from the bytes) |
-| `unit/test_settings_definition.py` | `resources/settings.xml` against the five languages, the code and the skin: texts, defaults, dependencies, action buttons, color defaults, opacity sliders, every setting read, every color property used |
-| `unit/test_settings_logic.py` | Settings that only act with Dolby Vision or on Amlogic hardware, checked on their code paths; every color setting reaching its skin property |
+| `unit/test_settings_definition.py` | `resources/settings.xml` against the five languages, the code and the skin: texts, defaults, dependencies, action buttons, color defaults and their translated names, opacity sliders, every setting read, every color property used |
+| `unit/test_settings_logic.py` | Settings that only act with Dolby Vision or on Amlogic hardware, checked on their code paths; every color setting reaching its skin property; the color picker (HEX tile first, then the palette; color names numbered per family; every family light to dark, its neighbours alike in saturation; every tile distinct; older stored colors keep their color) |
 | `unit/test_modules.py` | Every module imports; the small state holders behave |
 
 The `conftest.py` fixture resets the stubs' settings, properties, InfoLabels,
@@ -164,9 +164,10 @@ the results.
   (Kodi waits for every thread at shutdown).
 - Write window properties only when the value changed
   (`set_changed_properties`), and read InfoLabels inside a `read_pass`.
-- New user-visible text goes into **all five** `strings.po` files (see
-  [Translations](Translations)); `test_settings_definition.py` enforces it for
-  settings.
+- New user-visible text goes into **all five** `strings.po` files, with the
+  next free ID in the block of its area (see
+  [Translations](Translations#how-the-ids-are-arranged));
+  `test_settings_definition.py` enforces it for settings.
 - New settings need a label, a help text, a default and, for colors, an
   opacity slider; the definition test checks this.
 
