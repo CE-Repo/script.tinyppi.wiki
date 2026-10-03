@@ -27,12 +27,12 @@ with one `<summary lang="…">` and `<description lang="…">` per language.
 
 ## The string files
 
-Each file holds about 460 strings with IDs from **#32000** to **#32589**:
+Each file holds **366 strings**:
 
 ```po
 msgctxt "#32000"
-msgid "Display output"
-msgstr "Displayausgabe"
+msgid "General"
+msgstr "Allgemein"
 ```
 
 - `msgid` is the English source text — identical in every file.
@@ -49,6 +49,43 @@ Some strings are not translated on purpose:
 Placeholders such as `%s` (in *Season %s* or *%s h %s min*) must stay in the
 translation.
 
+The color names in the color picker are not in the string files either. They
+are numbered English names (*Red*, *Red 1*, *Soft red* …); only the seven
+colors the settings start out on — *White*, *Light blue*, *Charcoal*,
+*Black*, *Crimson*, *Tangerine* and *Forest* — are translated (see
+[Colors and Themes](Colors-and-Themes#color-names)).
+
+---
+
+## How the IDs are arranged
+
+The IDs are grouped by where a string is used. Every area has a block of its
+own, and each block starts on a multiple of ten with **at least 50 free IDs**
+in front of the next one, so a new string can join its area without the other
+strings being renumbered. Every category of the settings dialog counts as an
+area of its own.
+
+| Block | Area | In use | Free |
+|---|---|---|---|
+| 32000 – 32089 | Settings: **General** | 32000 – 32030 (31) | 59 |
+| 32090 – 32189 | Settings: **TinyPPI overlay** | 32090 – 32135 (46) | 54 |
+| 32190 – 32269 | Settings: **DV metadata** | 32190 – 32210 (21) | 59 |
+| 32270 – 32369 | Settings: **Codec logos** | 32270 – 32315 (46) | 54 |
+| 32370 – 32439 | Settings: **VS10 dialog** | 32370 – 32389 (20) | 50 |
+| 32440 – 32509 | Settings: **Channels** | 32440 – 32454 (15) | 55 |
+| 32510 – 32589 | Settings: **Dashboard**, with the *Show address and token* dialog | 32510 – 32533 (24) | 56 |
+| 32590 – 32659 | **Color picker**: *(Default)*, the HEX tile and its messages, the translated color names | 32590 – 32601 (12) | 58 |
+| 32660 – 32769 | **TinyPPI overlay**: start-up messages and every label of the overlay | 32660 – 32716 (57) | 53 |
+| 32770 – 32829 | **Dolby Vision metadata view** | 32770 – 32771 (2) | 58 |
+| 32830 – 32999 | **Web dashboard** | 32830 – 32921 (92) | 78 |
+
+Within a block the strings follow the order in which they are used: the
+settings as the settings dialog lists them, the overlay labels from top to
+bottom, the dashboard's in the order of its string table. A string used in several places sits in the block where it appears
+first — the dashboard, for example, reuses the overlay's labels for its
+readings. Everything stays within **32000 – 32999**, the range Kodi reserves
+for scripts.
+
 ---
 
 ## Improving a translation
@@ -57,7 +94,9 @@ translation.
 2. Change its `msgstr`.
 3. Test it: copy the file into
    `/storage/.kodi/addons/script.tinyppi/resources/language/…/strings.po` on
-   your box and restart Kodi.
+   your box and restart Kodi. Use the file of the TinyPPI version installed on
+   the box — a file from another version may number its strings differently
+   (see [How the IDs are arranged](#how-the-ids-are-arranged)).
 4. Open a pull request (or an issue with the corrected lines).
 
 Keep translations short: the overlay's labels sit in a fixed-width column, and
@@ -81,9 +120,13 @@ the settings' help texts are shown in a small box.
 
 ## Adding a string (developers)
 
-New user-visible text gets the next free ID and goes into **all five** files at
-once — the English text as `msgid` everywhere, translations as far as
-possible. Settings strings without a translation fail
+New user-visible text gets the **next free ID in the block of its area** (see
+[How the IDs are arranged](#how-the-ids-are-arranged)) and goes into
+**all five** files at once, sorted by ID — the English text as `msgid`
+everywhere, translations as far as possible. Never squeeze a string into
+another area's block: if a block runs full, or a new settings category needs
+a block of its own, the blocks behind it are moved in one go, as in the
+regrouping after 2.14.2. Settings strings without a translation fail
 `test_settings_definition.py`. In Python, read strings with the add-on's
 `localized(<id>)` helper; in skin files use `$ADDON[script.tinyppi <id>]`;
 for the dashboard, add the ID to `_UI_STRINGS` in
