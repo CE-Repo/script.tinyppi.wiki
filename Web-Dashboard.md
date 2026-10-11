@@ -50,6 +50,9 @@ The port is set under **Settings → Dashboard → Port** (1024–65535, default
 > **Do not forward the dashboard's port to the internet.** It is meant for a
 > home network. See [Dashboard Security](Dashboard-Security).
 
+The server listens on **IPv4 and IPv6**. Reading without the token works for
+devices on the home network only; anything else is asked for the token.
+
 On a phone the page can be **added to the home screen**; it then opens like an
 app, with the status bar in the theme's color.
 
@@ -343,8 +346,8 @@ Three themes, all dark — this is watched in the room the projector is in:
 
 | Theme | Look |
 |---|---|
-| **Dark** | The plain theme; what a first visit gets. |
-| **Dark (adaptive)** | The same page, with the **now-playing card** taking its color from the poster. The artwork is read region by region, and the one color that stands for it best is drawn across the card as a broad glow — strongest beside the poster, gone well before the card's foot. How much color survives is worked out per film against the contrast the text needs: a dark poster keeps nearly all of it, a bright one is held back. Other cards keep their plain surfaces but take the film's **accent** for headings, badges, buttons and the chart's traces. Intensity: **Subtle**, **Standard** or **Strong**. A title without a poster looks like plain Dark. |
+| **Dark** | The plain theme. |
+| **Dark (adaptive)** | What a first visit gets: the same page, with the **now-playing card** taking its color from the poster. The artwork is read region by region, and the one color that stands for it best is drawn across the card as a broad glow — strongest beside the poster, gone well before the card's foot. How much color survives is worked out per film against the contrast the text needs: a dark poster keeps nearly all of it, a bright one is held back. Other cards keep their plain surfaces but take the film's **accent** for headings, badges, buttons and the chart's traces. Intensity: **Subtle**, **Standard** or **Strong**. A title without a poster looks like plain Dark. |
 | **Midnight** | Deeper and bluer, for a room with nothing else lit. |
 
 The choice is stored **in the browser, per device**, applied before the first

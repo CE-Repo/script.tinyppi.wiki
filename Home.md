@@ -16,7 +16,7 @@ picture, a speaker-layout graphic, a full Dolby Vision metadata debugger and a
 **web dashboard** that mirrors everything to a phone or laptop on the same
 network.
 
-> **Current version:** 2.14.0 · **Platform:** CoreELEC 22 or later (Kodi 22, Amlogic) ·
+> **Current version:** 2.15.1 · **Platform:** CoreELEC 22 or later (Kodi 22, Amlogic) ·
 > **License:** AGPL-3.0-or-later
 
 ---

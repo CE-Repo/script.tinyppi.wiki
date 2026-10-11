@@ -48,9 +48,13 @@ script.tinyppi/
 ├── icon.png, fanart.png       Branding (see LICENSE-ASSETS)
 ├── LICENSE, LICENSE-ASSETS, NOTICE
 ├── docs/web-dashboard.md      Dashboard documentation
+├── pyproject.toml             Tooling only: ruff, mypy, pytest, coverage
+├── requirements-dev.txt       Pinned Python development tools
+├── package.json               Tooling only: ESLint and the dashboard tests
+├── .github/                   CI workflow and Dependabot
 ├── resources/
 │   ├── settings.xml           Settings definition (7 categories)
-│   ├── data/imax_titles.txt   Bundled IMAX title list
+│   ├── data/                  IMAX title list, language names
 │   ├── language/              strings.po for en_gb, de_de, ar_sa, hu_hu, zh_cn
 │   ├── lib/
 │   │   ├── core/              Shared building blocks
@@ -62,7 +66,7 @@ script.tinyppi/
 │   │   ├── 1080i/             Window XML files
 │   │   └── media/             Logos, channel graphics, icons, backgrounds
 │   └── web/                   The dashboard page (HTML, CSS, JS, icons)
-├── tests/                     Unit tests (stubs) and the Kodi 22 suite
+├── tests/                     Unit (Python), web (jsdom), browser (Chromium), Kodi 22 suite
 └── tools/                     Generators for the VS10 dialog skins and media
 ```
 
@@ -72,22 +76,30 @@ script.tinyppi/
 |---|---|
 | `constants.py` | Names shared everywhere, free of Kodi imports (add-on id, Home window id, handover property names, notification messages). |
 | `settings.py` | One cached `xbmcaddon.Addon` handle per interpreter, renewed only when the stored settings file changes (one `stat` per call instead of a ~100 KB XML parse). |
-| `log.py` | Tagged logging: `TinyPPI: …` and `TinyPPI [area]: …`. `FORCE_DEBUG` raises debug lines to INFO for local testing. |
+| `log.py` | Tagged logging: `TinyPPI: …` and `TinyPPI [area]: …`. `FORCE_DEBUG` raises debug lines to INFO for local testing; `redacted()` takes share credentials out of paths before they are logged. |
 | `utils.py` | Home-window helpers, InfoLabel reads (`info`, `cond`) inside a `read_pass`, change-only property writes, the `ChangeHighlighter`, offset parsing, the effective HDR type. |
 | `helpers.py` | Frame-rate formatting and the FPS drop counter. |
-| `maps.py` | Lookup tables: video/audio/subtitle codec names, codec logos, HDR logos, IMAX logos, channel layouts and speaker labels, language names. |
+| `maps.py` | Lookup tables: video/audio/subtitle codec names, codec logos, HDR logos, IMAX logos, channel layouts and speaker labels. Language names come from `resources/data/languages.json`. |
 | `memo.py` | `KeyedMemo`, a one-entry cache keyed by its input. |
+| `protocols.py` | Structural types shared by Kodi windows and their stand-ins (`PropertyTarget`). |
 | `images.py` | PNG scaler (box filter, premultiplied alpha) with an on-disk cache of display-sized textures. |
 | `display.py` | The HDMI display reset after a VS10 switch: sets the Amlogic `UPDATE` connector property via DRM ioctls from inside Kodi's process. |
+| `vs10.py` | VS10 output modes (`set_mode`): native-action probing, sysfs sequences, staged switches. |
+| `vs10_kodi.py` | What Kodi tells `vs10.py` before a switch: native `vs10.*` actions, the Dolby Vision LED setting, whether a video plays, DV + HDR10+ hybrids. |
 | `files.py` | Atomic file writes. |
 
 ### `resources/lib/info/`
 
 | Module | Purpose |
 |---|---|
-| `dvinfo.py` | Reads `Player.Process(video.sidedata)`, parses it with `script.module.sidedata` (only when the payload changes, results held briefly so ~20 getters cost one parse) and derives the overlay's Dolby Vision / HDR fields. |
-| `dvmetadata.py` | Walks the full parse result into `(kind, name, value)` rows for the metadata view; holds blocks omitted under DM compression (*Cached*). |
-| `properties.py` | Computes every overlay reading and publishes it as window properties: `publish_scene_properties` (every tick), `update_static_properties` (slow tick), `publish_properties` (before showing). |
+| `dvinfo.py` | Reads `Player.Process(video.sidedata)` and parses it with `script.module.sidedata` (only when the payload changes, results held briefly so ~20 getters cost one parse). |
+| `dvfields.py` | The overlay's Dolby Vision / HDR fields derived from the parse result. |
+| `dvmetadata.py` | The row model of the metadata view: walks the parse result into `(kind, name, value)` rows; holds blocks omitted under DM compression (*Cached*). |
+| `dvlevels.py` | The metadata view's per-block sections (L1 … L255). |
+| `dvcomposer.py` | The composer's rows (RPU data mapping: curves, polynomial and MMR coefficients). |
+| `dvformat.py` | Row kinds and value formatting for the metadata view. |
+| `properties.py` | Computes every overlay reading, one function per row: video, HDR, audio, subtitles and system. |
+| `publish.py` | Publishes the readings as window properties: `publish_scene_properties` (every tick), `update_static_properties` (slow tick), `publish_properties` (before showing). |
 | `mediasource.py` | The *Media source* row: release type, container and size, or the stream transport. |
 | `imax.py` | IMAX / IMAX Enhanced detection by release name and title lists. |
 
@@ -96,11 +108,15 @@ script.tinyppi/
 | Module | Purpose |
 |---|---|
 | `overlay.py` | The overlay dialog, its 100 ms update loop, positioning, and the entry points `open_tinyppi()` / `open_dialog_mode()` with their pre-flight checks. |
-| `mode_select.py` | VS10 modes (`set_mode`), native-action probing, sysfs sequences, staged switches, and the VS10 dialog window. |
+| `mode_select.py` | The VS10 dialog window (the switching itself is in `core/vs10.py`). |
 | `dialog_layout.py` | Geometry and button branches of the three dialog layouts — shared with `tools/gen_dialog_skins.py`. |
 | `dvmetadata.py` | The metadata view windows (list and single section). |
 | `splash.py` | The codec-logo controller: image controls added to the fullscreen video window. |
-| `theme.py` | Palettes, the color picker, legacy color migration, and publishing the theme as Home properties. |
+| `splash_logos.py` | What the splash shows: the logos for the current output and audio, the DV layer pill, conversions. |
+| `splash_panel.py` | The splash's panel: logos stacked on a rounded, tinted background. |
+| `splash_settings.py` | The splash's settings, read in one go per settings change. |
+| `theme.py` | The color picker, legacy color migration, and publishing the theme as Home properties. |
+| `palette.py` | The color palettes, in the order the picker shows them. |
 | `fonts.py` | Registers the overlay's font sizes in the active skin's `Font.xml`. |
 | `webinfo.py` | The two dashboard buttons of the settings dialog (address/token, new token). |
 
@@ -108,28 +124,42 @@ script.tinyppi/
 
 | Module | Purpose |
 |---|---|
-| `server.py` | `WebDashboard` lifecycle (start/stop/reconfigure from settings), the threading HTTP server, connection caps, token generation, port handling. |
-| `routes.py` | The request handler: fixed route tables, authentication, security headers, the SSE stream. |
+| `server.py` | `WebDashboard` lifecycle (start/stop/reconfigure from settings), the threading HTTP server on IPv6 and IPv4, connection caps, token generation, port handling. |
+| `routes.py` | The request handler: fixed route tables, authentication (token header, read session cookie), security headers, the SSE stream. |
+| `access.py` | Who counts as the home network, client addresses (IPv6 per /64 beyond it), the wrong-token lockout and trusted host names. |
 | `producer.py` | One thread building the snapshot for all streams (200 ms while watched, 1 s history-only otherwise). |
-| `snapshot.py` | Builds a snapshot with the overlay's own publishers; the session history (chart, events, counters); VS10 options and the mode switcher; remote commands. |
+| `snapshot.py` | Builds a snapshot from the overlay's own readings. |
+| `rows.py` | The dashboard's cards and rows, as the overlay shows them. |
+| `session.py` | The playing title's history: chart samples, events, counters. |
+| `player.py` | The playing video over JSON-RPC: tracks, volume, chapters, live-TV times and the remote's commands. |
+| `vs10.py` | The VS10 modes offered on the dashboard and the switcher that applies them one at a time. |
 | `delta.py` | Delta frames between snapshots. |
-| `library.py` | Cached film, series, episode and continue-watching lists from JSON-RPC, invalidation, watched/resume writes, playback. |
+| `payloads.py` | The shapes the dashboard sends (snapshots, delta frames, history) as `TypedDict`s. |
+| `library/` | The film and series library: `cache.py` (cached lists, revision, coalesced drops), `films.py`, `series.py`, `progress.py` (continue watching), `marks.py` (watched / resume writes), `common.py` (JSON-RPC and row helpers), `entries.py` (list shapes). |
 | `artwork.py` | Artwork from Kodi's texture cache first, content type from the bytes. |
-| `access.py` | Wrong-token lockout and trusted host names. |
 | `static.py` | The page's files, with ETags and gzip. |
 | `strings.py` | The UI strings sent to the page, in Kodi's current language. |
+| `values.py` | Text and id helpers shared by snapshot, player and library. |
 
 ### `resources/web/`
 
 | File | Purpose |
 |---|---|
 | `index.html` | The single page (all tabs). |
-| `js/core.js` | Connection, token storage, SSE stream and delta application, foldable panels. |
-| `js/dashboard.js` | Tabs, library walls, dialogs, remote, VS10 buttons, reports. |
-| `js/live-panels.js` | The reading cards. |
+| `js/core.js` | Connection, token (header only) and read session, SSE stream and delta application, foldable panels. |
+| `js/dashboard.js` | Tabs, the bar, dialogs, VS10 buttons, reports. |
+| `js/start.js` | Starts the page: localized strings, the first tab, the stream. |
+| `js/live-panels.js` | The now-playing card, figures, chart and events. |
+| `js/live-remote.js` | The remote on the now-playing card: transport row and track pickers. |
+| `js/readings.js` | Format badges and the wording of the history's events. |
+| `js/films.js` | The film wall, its rows and search. |
+| `js/series.js` | The series shelf, a show's seasons and episodes. |
+| `js/continue.js` | The continue-watching rows. |
+| `js/marking.js` | The question a press on a title asks (play, from the start, watched / unwatched). |
 | `js/metadata.js` | The Dolby Vision metadata list. |
 | `js/theme.js` | Theme selection and persistence. |
 | `js/cover-tint.js` | Poster color extraction for *Dark (adaptive)*. |
+| `js/colour.js` | Color arithmetic for the tint (sRGB, OKLab, contrast). |
 | `css/*.css` | Base, theme, dashboard, live panels, metadata. |
 | `manifest.webmanifest` | Add-to-home-screen metadata. |
 
@@ -199,11 +229,12 @@ Player.Process(video.sidedata) ──► script.module.sidedata ──► info/d
                     │
                     ▼
         info/properties.py  (format, map, unit, highlight)
+        info/publish.py
                     │  window properties, written only when changed
                     ▼
         skin XML labels ($INFO[Window().Property(...)])  ──►  overlay on screen
                     │
-                    └──► web/snapshot.py (same publishers into a PropertySink)
+                    └──► web/snapshot.py, web/rows.py (same publishers into a PropertySink)
                               │
                               ▼
                       producer ──► SSE state / delta ──► browser
@@ -270,8 +301,12 @@ add-ons may read them.
 
 - `WebDashboard.apply_settings()` starts, stops or restarts the server when the
   port or token changes, and updates the other settings in place.
-- The server is a `ThreadingHTTPServer` bound to `0.0.0.0:<port>` with per-IP
-  (16) and total (48) connection caps and six SSE stream slots.
+- The server is a `ThreadingHTTPServer` on one dual-stack socket (`[::]:<port>`,
+  IPv6 and IPv4; `0.0.0.0` where IPv6 is unavailable) with per-address (16;
+  beyond the home network per IPv6 /64) and total (48) connection caps and
+  six SSE stream slots.
+- The token is only read from the `X-TinyPPI-Token` header; the stream and
+  pictures use a read session cookie bought with it (`POST /api/session`).
 - One `Producer` thread builds snapshots only while a stream watches or a
   `/api/state` request waits; otherwise it only samples the session history
   once a second.

@@ -8,37 +8,44 @@ or to switch VS10 modes.
 > The API is an internal interface of the dashboard. It is stable in practice
 > but not versioned; check this page after updates.
 
-Base URL: `http://<box-ip>:<port>` (port **8099** by default).
+Base URL: `http://<box-ip>:<port>` (port **8099** by default). The server
+listens on IPv6 and IPv4, e.g. `http://[fd00::20]:8099`.
 
 ---
 
 ## Authentication
 
-Send the access token in the **`X-TinyPPI-Token`** header, or as a **`token`**
-query parameter (used by the page for the event stream and image URLs, where
-headers cannot be set):
+Send the access token in the **`X-TinyPPI-Token`** header. Only the header
+counts: a `token` query parameter is **ignored** since 2.15.1, because an
+address ends up in histories and logs.
 
 ```bash
 curl -H 'X-TinyPPI-Token: ABCD2345' http://192.168.1.20:8099/api/state
-curl 'http://192.168.1.20:8099/api/state?token=ABCD2345'
 ```
+
+A browser cannot send a header with an `EventSource` or an `<img>`, so the
+page trades the token for a **read session cookie** first (see
+[`POST /api/session`](#post-apisession--read-session)). The cookie counts as
+the token for the read routes only. Scripts simply send the header on every
+request.
 
 | Route type | Token required |
 |---|---|
 | `GET /api/hello` | never |
-| Other `GET` routes ("readers") | only with **Require the token for reading too** on, or under an untrusted `Host` name (see [Dashboard Security](Dashboard-Security#trusted-host-names-dns-rebinding-protection)) |
-| All `POST` routes ("writers") | **always**, and **Allow VS10 switching from the dashboard** must be on |
+| Other `GET` routes ("readers") | only with **Require the token for reading too** on, from a client beyond the home network (see [Dashboard Security](Dashboard-Security#reading-without-the-token-home-network-only)), or under an untrusted `Host` name (see [Dashboard Security](Dashboard-Security#trusted-host-names-dns-rebinding-protection)); the read session cookie counts as the token |
+| `POST /api/session` | **always** (the header), but not **Allow VS10 switching** |
+| All other `POST` routes ("writers") | **always** (the header — the cookie does not count), and **Allow VS10 switching from the dashboard** must be on |
 
 Errors are JSON: `{"error": "<message>"}`.
 
 | Status | Body | Meaning |
 |---|---|---|
 | 400 | `bad body length`, `bad JSON`, `unknown mode`, `command failed`, `playback failed`, `update failed`, `watched required`, `no title named` | The request was not understood or the action failed. |
-| 401 | `token required` | Missing or wrong token. |
+| 401 | `token required` | Missing or wrong token (in the header). |
 | 403 | `control disabled` | A write with **Allow VS10 switching** off. |
 | 403 | `library disabled` | The film/series library is switched off (or control is off). |
 | 404 | `no such route`, `no such artwork`, `no artwork`, `no such series` | Unknown path, or nothing to return. |
-| 429 | `too many wrong tokens` (+ `retry_ms`, `Retry-After`) | The address is locked out for guessing. |
+| 429 | `too many wrong tokens` (+ `retry_ms`, `Retry-After`) | The address (beyond the home network: its IPv6 /64) is locked out for guessing. |
 | 503 | `too many streams` / `shutting down` (+ `retry_ms`) | All six stream slots are taken, or Kodi is shutting down. |
 | 503 | `library unavailable` | The video database could not be read. |
 
@@ -53,7 +60,7 @@ Start-up information for the page. No token, no player state.
 ```json
 {
   "name": "TinyPPI",
-  "version": "2.14.0",
+  "version": "2.15.1",
   "auth_read": false,
   "control": true,
   "library": true,
@@ -65,7 +72,7 @@ Start-up information for the page. No token, no player state.
 
 | Field | Meaning |
 |---|---|
-| `auth_read` | Whether *this request* would need the token to read (setting or untrusted host). |
+| `auth_read` | Whether *this request* would need the token to read (setting, client beyond the home network, or untrusted host). |
 | `control` | **Allow VS10 switching from the dashboard**. |
 | `library` / `series` | Whether the film / series shelves are offered (each needs its setting **and** `control`). |
 | `interval_ms` | How often a watched snapshot is rebuilt (200 ms). |
@@ -140,7 +147,7 @@ A **delta frame** has the shape:
 Frames come at most five times a second, and only when something moved.
 
 ```bash
-curl -N 'http://192.168.1.20:8099/api/stream?token=ABCD2345'
+curl -N -H 'X-TinyPPI-Token: ABCD2345' http://192.168.1.20:8099/api/stream
 ```
 
 ### `GET /api/history`
@@ -185,13 +192,35 @@ Films and episodes stopped part-way, newest first (up to 30):
 
 Artwork: `kind` is `poster`, `fanart` or `thumb`. Without an id, the playing
 title's artwork. With a `v` tag the answer is cacheable for a week
-(`immutable`). Images are served from Kodi's texture cache where possible.
+(`immutable`); the tag must be plain hex (as the snapshot and the lists give
+it), anything else is ignored and the answer is not cached. Images are served
+from Kodi's texture cache where possible.
+
+---
+
+## `POST /api/session` — read session
+
+Trades the token for the read session cookie the page's stream and pictures
+use. Needs the token in the header and a JSON body (`{}`); works with
+**Allow VS10 switching** off.
+
+```bash
+curl -i -X POST -H 'X-TinyPPI-Token: ABCD2345' -H 'Content-Type: application/json' \
+     -d '{}' http://192.168.1.20:8099/api/session
+```
+
+The answer is `{"ok": true}` with
+`Set-Cookie: tinyppi_session=…; Path=/api/; HttpOnly; SameSite=Strict`. The
+cookie is valid for the read routes only, ends with the browser session, and
+ends for everyone when the dashboard's server restarts (a new token
+included).
 
 ---
 
 ## Write routes (`POST`)
 
-All take a JSON body (max 4 KB), need the token and **Allow VS10 switching**.
+All take a JSON body (max 4 KB), need the token in the header and **Allow
+VS10 switching**.
 
 ### `POST /api/mode` — switch VS10
 

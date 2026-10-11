@@ -56,8 +56,8 @@ grep TinyPPI /storage/.kodi/temp/kodi.log
 Many details are logged at **debug** level only. To see them, enable
 **Settings → System → Logging → Enable debug logging**, reproduce the problem,
 then read or upload the log (for example with the *Kodi Logfile Uploader*
-add-on). Dashboard tokens are masked as `token=***` in the log, so it is safe
-to share.
+add-on). Dashboard tokens are masked as `token=***` and share passwords as
+`smb://***@…` in the log, so it is safe to share.
 
 ---
 
@@ -215,7 +215,9 @@ short (add the year if it is a remake).
    server uses it.
 4. **Same network?** The phone must be on the same LAN/Wi-Fi, not on mobile
    data or a guest network isolated from the box.
-5. **IPv4.** The server listens on IPv4 (`0.0.0.0`).
+5. **IPv4 or IPv6.** The server listens on both (on IPv4 only where IPv6 is
+   unavailable). For an IPv6 address put it in brackets:
+   `http://[fd00::20]:8099/`.
 6. **Running?** Look for `dashboard listening on …` in the log.
 
 ---
@@ -227,11 +229,17 @@ short (add the year if it is a remake).
 - Opened under a **non-home host name** (dynamic DNS, a custom domain), the
   page asks for the token even with that setting off — see
   [Dashboard Security](Dashboard-Security#trusted-host-names-dns-rebinding-protection).
+- From a device **not on the home network** (a global IPv6 address the
+  router lets through, a forwarded port), the page asks for the token too —
+  see [Dashboard Security](Dashboard-Security#reading-without-the-token-home-network-only).
+- A **bookmark with `?token=…`** from an older version no longer logs in: the
+  token is only accepted in the page's own header now. Open the plain address
+  and enter the token once.
 - After **Generate a new token** every browser has to enter the new one (on the
   page's Settings tab).
 - **Locked out?** After ten different wrong tokens within ten minutes the
-  device is turned away for ten minutes, even with the right token. Wait it
-  out.
+  address is turned away for ten minutes, even with the right token. At home
+  this only hits the device that guessed; wait it out.
 
 ---
 
