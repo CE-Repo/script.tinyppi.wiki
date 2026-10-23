@@ -7,7 +7,11 @@ chart, an event history, a remote, VS10 switching, and the film and series
 library with continue watching.
 
 The page is served entirely by the add-on: nothing is loaded from the
-internet, and it works on a box without any outside connection.
+internet, and it works on a box without any outside connection. Only the
+overview's ratings reach out, from the box rather than the browser: the IMDb
+Top 250 place, and — when you give it a key — the ratings MDBList gathers (see
+[The IMDb Top 250](#the-imdb-top-250) and
+[Ratings from MDBList](#ratings-from-mdblist)).
 
 ---
 
@@ -16,6 +20,9 @@ internet, and it works on a box without any outside connection.
 - [Switching it on](#switching-it-on)
 - [The tabs](#the-tabs)
 - [Live](#live)
+- [Overview](#overview)
+- [The IMDb Top 250](#the-imdb-top-250)
+- [Ratings from MDBList](#ratings-from-mdblist)
 - [Metadata](#metadata)
 - [History](#history)
 - [Films](#films)
@@ -68,12 +75,12 @@ the screen:
 
 | Tab | Address | What is on it | Shown |
 |---|---|---|---|
-| **Live** | `/#live` | Now playing, transport controls, VS10 output and every reading of the overlay | always |
+| **Live** | `/#live` | Now playing, the overview (slogan, plot, director, cast, ratings), transport controls, VS10 output and every reading of the overlay | always |
 | **Metadata** | `/#metadata` | Active picture area, L1 luminance chart, the full Dolby Vision metadata list | only while a Dolby Vision title plays (and **Show the Dolby Vision metadata view** is on) |
 | **Films** | `/#films` | Continue watching (films), recently added, unwatched films, the whole film library | when the film library is offered |
 | **Series** | `/#series` | Continue watching (episodes), recently updated series, series with unwatched episodes, the whole series library | when the series library is offered |
 | **History** | `/#history` | Metrics, chart and events of the playing title — or, for ten minutes after the credits, of the one that just ended | always |
-| **Settings** | `/#settings` | Theme, access token, copy report | always |
+| **Settings** | `/#settings` | Theme, access token, the progress bar's chapter dots, copy report | always |
 
 - The address remembers the tab, so a bookmark or a reload comes back to it,
   and each device reopens the tab it was left on.
@@ -92,9 +99,12 @@ the screen:
 
 ## Live
 
-**Now playing** — the poster, title, year and genre, the file name (only when
-the overlay's **Show file name** is on), elapsed time, progress and the time
-the title **ends at**.
+**Now playing** — the poster, title, year and genre (its first two), the
+studio (only the first), the file name (only when the overlay's **Show file
+name** is on), elapsed time, progress and the time the title **ends at**.
+
+**Overview** — what the title is about, who made it and how it is rated (see
+[below](#overview)).
 
 **Format badges** — the same badges the TinyPPI app draws under the title:
 
@@ -119,6 +129,84 @@ average tiles, the luminance chart, the active-area box and both metadata
 sections come from the Dolby Vision RPU and appear only for Dolby Vision; the
 HDR static metadata group is left out for SDR. That is the same rule the
 overlay follows.
+
+---
+
+## Overview
+
+A card under *Now playing*, everything in it centred:
+
+- **Slogan and plot** — the slogan (where the library has one; most episodes
+  have none) right over the plot, so the two read as one text, the slogan set
+  upright and bold like a heading.
+- **Director** and **Cast** — each a bold heading over the names: every
+  director, and the cast's first **20** in billing order, ending in "…" where
+  there are more. An episode's cast is its own guests and then the show's.
+- **Ratings** — under a heading of their own, a row of small shields: first
+  the age rating (FSK, MPA, TV Parental Guidelines, BBFC as a mark on the
+  level's colour; any other written out), then a score for each source — IMDb,
+  TMDB, Trakt, TheTVDB, Letterboxd, Metacritic and its users, Rotten Tomatoes
+  and its Popcornmeter, Roger Ebert (*RE*), MyAnimeList, or the first letter of
+  any other — then your own rating behind a heart and the place in the IMDb
+  Top 250 (*250* | *#17*). How many voted is not shown.
+
+**Folded from the start.** The card opens folded: the plot cut to **five
+lines**, the director, the cast and the ratings hidden under it. A click or
+tap on the text (or Enter / Space once it has the focus) lets all of it out,
+and another folds it again. Only a plot that fits its five lines with nothing
+under it has nothing to fold. Every new title starts folded again.
+
+**Which service is a mark?** A tap or click on a shield shows its name over it
+for two seconds (*IMDb*, *Trakt*, *FSK*, *IMDb Top 250* …); a mouse pointer
+shows the same as a tooltip. A tap on a shield does not fold the card. A
+screen reader hears each shield in full (*"IMDb 8.5"*).
+
+The services' marks are their own logos, the age ratings, Metacritic's users,
+Roger Ebert and the Top 250 simplified marks drawn for TinyPPI (see
+[License and Credits](License-and-Credits)). The ratings are read from the
+library once per title, and only while a page is open. Without a plot, the
+card shows the credits and the ratings alone; with none of them it is left
+out, as it is for a file that is not in the library. The card folds away from
+its heading like the others and remembers it.
+
+---
+
+## The IMDb Top 250
+
+Scrapers seldom write a film's place in the IMDb Top 250 any more, and one
+they did write is stale the day after. So the box reads the place from a
+public MDBList list that follows IMDb's chart — **no key needed**. It is
+fetched when a film first plays with a page open, then at most twice a day
+(ten minutes later when it could not be had). The list is the same 250 films
+for everyone, so fetching it tells nothing of what you watch. A film is looked
+up by the IMDb id the library holds; one in the chart shows its place, one that
+is not shows none. Until the list is in, and for a film without an IMDb id,
+the library's own place stands. Episodes have none.
+
+---
+
+## Ratings from MDBList
+
+Kodi's library holds only the ratings its scraper wrote — with the TMDb
+scraper often TMDb's alone. [MDBList](https://mdblist.com) gathers what a film
+was given by IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes (critics and
+Popcornmeter), Metacritic (critics and users), Roger Ebert and MyAnimeList.
+
+1. Sign in at mdblist.com and take the free API key under **Preferences → API**.
+2. Enter it under **Settings → Dashboard → Ratings → MDBList API key**.
+
+From the next film on, the box asks MDBList once per film — by the IMDb id the
+library holds, else the TMDb one — and the card shows the library's ratings
+until the answer is in. Where both have a rating from one source, MDBList's is
+shown; any other the library holds stands beside them. Every rating is out of
+ten: a score out of 100 a tenth of it, Roger Ebert's four stars ten. An answer
+is kept for half a day.
+
+The library's ratings are shown alone without a key, for a film MDBList does
+not know or cannot be reached for (asked again ten minutes later), when
+MDBList refuses the key (Kodi's log says so, and the key is not sent again
+until it is changed) or while the day's limit is spent. Episodes always show
+the library's: MDBList rates shows, not episodes.
 
 ---
 
@@ -331,6 +419,8 @@ native VS10 actions included.
   (see [Themes](#themes)).
 - **Access token** — the token this device holds, all but its last two
   characters hidden, and a key to enter a new one.
+- **Progress bar** — whether the progress bar shows a dot where each chapter
+  starts; this device's own choice.
 - **Copy report** — copies everything as plain text, ready to paste into a
   forum post: the rows, what the title added up to, and the events. With
   nothing playing it copies the report of the title that just finished.
@@ -404,6 +494,7 @@ All under **Settings → Dashboard**:
 | **Show the series library** | On | Offers the Series tab and episode rows. Needs **Allow VS10 switching** too. |
 | **Require the token for reading too** | Off | Asks for the token before showing anything at all. |
 | **Allow VS10 switching from the dashboard** | On | Enables VS10 switching, the remote, playback and watched marks from the browser. Off makes the dashboard read-only. |
+| **Ratings → MDBList API key** | empty | A free key from mdblist.com; the overview then shows the ratings MDBList gathers for a film (see [Ratings from MDBList](#ratings-from-mdblist)). Empty, it shows the library's. |
 
 Security details — the token, the lockout, trusted host names and the headers —
 are on [Dashboard Security](Dashboard-Security). The endpoints are documented on

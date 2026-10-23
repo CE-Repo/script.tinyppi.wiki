@@ -244,6 +244,12 @@ The [web dashboard](Web-Dashboard). See also
 | **Require the token for reading too** | `web_auth_read` | Off | On / Off | Asks for the token before showing anything at all, not just before switching a mode. Turn this on when the box is on a shared network. |
 | **Allow VS10 switching from the dashboard** | `web_allow_control` | On | On / Off | Shows the VS10 output modes for the playing source in the browser, so the mode can be switched from a phone. The token is required either way. |
 
+**Ratings**
+
+| Setting | ID | Default | Values | Description |
+|---|---|---|---|---|
+| **MDBList API key** | `web_mdblist_key` | (empty) | text (hidden) | With a free key from mdblist.com (Preferences → API), the overview card shows the ratings MDBList gathers for a film: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic and more. To ask, the film's IMDb or TMDb id is sent to MDBList. Left empty, the card shows the ratings Kodi's library holds. See [Ratings from MDBList](Web-Dashboard#ratings-from-mdblist). |
+
 Changes here are applied to the running server immediately: switching the
 dashboard on or off, changing the port, or changing the token restarts or
 reconfigures it without a Kodi restart.

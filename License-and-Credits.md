@@ -78,6 +78,21 @@ Vision marks are **not** TinyPPI's property and are not licensed by it:
 They are used only to identify the audio and video format a stream carries
 (nominative use). No affiliation with or endorsement by their owners is claimed.
 
+The **rating marks** under `resources/web/ratings/` (and the same marks in the
+TinyPPI app) are not TinyPPI's either:
+
+- IMDb, TMDB, Trakt, TheTVDB, Letterboxd, Metacritic, Rotten Tomatoes (and its
+  Popcornmeter) and MyAnimeList wear **those services' own logos**. No licence
+  to them is held or granted; their copyright and trademarks stay with their
+  owners.
+- The age ratings (FSK, MPA, TV Parental Guidelines, BBFC), Metacritic's users,
+  Roger Ebert and the IMDb Top 250 are simplified marks drawn for TinyPPI; their
+  lettering is Inter (SIL Open Font License 1.1) turned into outlines.
+
+All of them are used only to name the source of a rating or an age rating
+(nominative use); no affiliation with or endorsement by their owners is
+claimed. The full list of trademark holders is in `LICENSE-ASSETS`.
+
 ---
 
 ## Credits

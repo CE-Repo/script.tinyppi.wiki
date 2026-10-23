@@ -97,7 +97,7 @@ While something plays the snapshot contains, among others:
 | `metadata` | The Dolby Vision metadata list (only for Dolby Vision, with **Show the Dolby Vision metadata view** on). |
 | `vs10` | `{"options": [{"mode", "label"}], "output": "…"}` — the switchable modes for this source and the current output. |
 | `art` | Tags of the playing title's artwork (used in `/api/art` URLs). |
-| `media` | `year`, `genre`, `show`, `season`, `episode`. |
+| `media` | `year`, `genre` (its first two), `show`, `season`, `episode`; and for the overview: `tagline`, `plot` (markup stripped, line breaks kept), `ratings` (`[{source, rating, votes}]`, each out of ten, the known sources first), `mpaa` (the age rating as written), `age` and `age_level` (its mark, e.g. `fsk12`, and level, e.g. `12`; empty where it has no mark), `userrating` (1–10, 0 for none), `top250` (0 for none), `directors` (every one), `cast` (its first 20) with `cast_more`, `studios` (the first). |
 | `controls` | What the remote can offer: audio tracks, subtitles, chapters … |
 | `session` | `{seq, switches, warnings}` — when `seq` changes, re-read `/api/history`. |
 | `library` | The library version; when it changes, re-read the shelves. |
@@ -276,6 +276,6 @@ the beginning (anything else resumes).
 ## Static files
 
 `/`, `/index.html`, `/metadata`, `/metadata.html`, `/manifest.webmanifest`,
-`/icon.png`, `/fanart.png`, and the page's own `css/`, `js/` and `icons/`
-files. They are served gzip-compressed (when the browser accepts it) with an
+`/icon.png`, `/fanart.png`, and the page's own `css/`, `js/`, `icons/` and
+`ratings/` (the rating marks) files. They are served gzip-compressed (when the browser accepts it) with an
 `ETag`, so a revisit is answered with `304`.

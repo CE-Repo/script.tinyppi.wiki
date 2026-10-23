@@ -133,6 +133,8 @@ the CI actions up to date.
 | `unit/test_producer.py` | Snapshots handed out without a running producer thread |
 | `unit/test_library_queries.py` | The library's JSON-RPC queries and rows: films, series, episodes and the continue row, resume points (including NaN and Infinity), ratings, tags that follow every field sent, playing and marking, bad ids that ask Kodi nothing |
 | `unit/test_static.py` | The dashboard's route table and static file cache |
+| `unit/test_ratings.py` | The playing title's ratings from the library: sources and their order, the reader's own, the age rating read for its board and level, the Top 250 place, a film's IMDb and TMDb ids |
+| `unit/test_mdblist.py` | MDBList's ratings (key refused, daily limit, failures, the cache) and the IMDb Top 250 chart, each asked for off the snapshot's thread, laid over the library's |
 | `unit/test_strings.py` | The dashboard's UI strings |
 | `unit/test_values.py` | Text and id helpers shared by the dashboard |
 | `unit/test_dvcomposer.py` | The composer's rows of the Dolby Vision metadata view: curves, polynomial and MMR coefficients |
@@ -146,7 +148,7 @@ the CI actions up to date.
 | `web/films.test.mjs` | The film wall, its rows and search, when the list is read again (a move during a read, a failed read after one), starting a film and the wall waiting on it |
 | `web/series.test.mjs` | The series shelf, an opened show with its seasons, the way back (search included), the open show read again (also after a move during a read or while it opens), starting an episode |
 | `web/continue.test.mjs` | The continue-watching rows, when they are read again, resuming a title |
-| `web/live-panels.test.mjs` | The now-playing card, the remote and its track pickers (`js/live-remote.js`), the figures, the event list and the luminance chart (canvas faked) |
+| `web/live-panels.test.mjs` | The now-playing card, the overview (plot, credits, rating shields and their tooltips, folding), the remote and its track pickers (`js/live-remote.js`), the figures, the event list and the luminance chart (canvas faked) |
 | `web/metadata.test.mjs` | The Dolby Vision metadata tab: the idle and L5 cards, blocks and trim tables, readings lit when they move, the report |
 | `web/theme.test.mjs` | The themes and the tint strength: before the first paint (the bar color too), the choice on the settings tab, what a press keeps |
 | `web/cover-tint.test.mjs` | The adaptive theme's poster tint (canvas and images faked): the color a poster gives, where it is painted, contrast, one read per poster, a reused `<img>` |

@@ -128,7 +128,9 @@ script.tinyppi/
 | `routes.py` | The request handler: fixed route tables, authentication (token header, read session cookie), security headers, the SSE stream. |
 | `access.py` | Who counts as the home network, client addresses (IPv6 per /64 beyond it), the wrong-token lockout and trusted host names. |
 | `producer.py` | One thread building the snapshot for all streams (200 ms while watched, 1 s history-only otherwise). |
-| `snapshot.py` | Builds a snapshot from the overlay's own readings. |
+| `snapshot.py` | Builds a snapshot from the overlay's own readings, with the overview's plot, credits and ratings. |
+| `ratings.py` | The playing title's ratings from the library over JSON-RPC: per source, the reader's own, the age rating (read for its board and level) and the IMDb Top 250 place. |
+| `mdblist.py` | MDBList's ratings for a film (with an API key) and the IMDb Top 250 chart, each fetched off the snapshot's thread and cached. |
 | `rows.py` | The dashboard's cards and rows, as the overlay shows them. |
 | `session.py` | The playing title's history: chart samples, events, counters. |
 | `player.py` | The playing video over JSON-RPC: tracks, volume, chapters, live-TV times and the remote's commands. |
@@ -139,7 +141,7 @@ script.tinyppi/
 | `artwork.py` | Artwork from Kodi's texture cache first, content type from the bytes. |
 | `static.py` | The page's files, with ETags and gzip. |
 | `strings.py` | The UI strings sent to the page, in Kodi's current language. |
-| `values.py` | Text and id helpers shared by snapshot, player and library. |
+| `values.py` | Text and id helpers shared by snapshot, player and library: plain library text, name lists. |
 
 ### `resources/web/`
 
@@ -149,7 +151,7 @@ script.tinyppi/
 | `js/core.js` | Connection, token (header only) and read session, SSE stream and delta application, foldable panels. |
 | `js/dashboard.js` | Tabs, the bar, dialogs, VS10 buttons, reports. |
 | `js/start.js` | Starts the page: localized strings, the first tab, the stream. |
-| `js/live-panels.js` | The now-playing card, figures, chart and events. |
+| `js/live-panels.js` | The now-playing card, the overview (plot, credits, rating shields, folding), figures, chart and events. |
 | `js/live-remote.js` | The remote on the now-playing card: transport row and track pickers. |
 | `js/readings.js` | Format badges and the wording of the history's events. |
 | `js/films.js` | The film wall, its rows and search. |

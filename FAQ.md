@@ -85,7 +85,10 @@ complete switches through SDR, as you would by hand.
 ### Does the web dashboard need internet access?
 
 No. Everything — the page, its icons and the posters — is served by the add-on from the
-box. Posters come from Kodi's own texture cache.
+box. Posters come from Kodi's own texture cache. Only the overview's ratings
+reach out, from the box: the IMDb Top 250 list (a public MDBList list, the
+same for everyone) and, if you enter an MDBList API key, MDBList's ratings for
+the playing film. Without internet the card shows the library's ratings.
 
 ### Can I open the dashboard from outside my home?
 
